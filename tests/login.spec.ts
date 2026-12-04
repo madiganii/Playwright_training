@@ -55,3 +55,12 @@ expect(page.locator('#login-button')).toBeVisible()
 
     })
 
+    test('Sample test for git', async({page})=>
+
+        {
+
+            
+
+        }
+    )
+
