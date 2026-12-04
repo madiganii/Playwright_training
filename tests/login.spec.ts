@@ -1,0 +1,57 @@
+import { test,expect } from "@playwright/test";
+
+
+test.only('login and logout of the application',async({page})=> {
+
+    
+    //launch application
+
+    await page.goto('https://www.saucedemo.com/')
+
+    await page.getByPlaceholder('Username').fill('standard_user')
+    await page.waitForTimeout(2000)
+
+    await page.locator('#password').fill('secret_sauce')
+    await page.waitForTimeout(2000)
+
+    await page.locator('#login-button').click()
+    await page.waitForTimeout(2000)
+
+
+
+    expect(page.getByText('Swag Labs')).toBeVisible()
+
+await page.waitForTimeout(2000)
+
+await page.locator('#react-burger-menu-btn').click()
+await page.getByText('Logout').click()
+await page.waitForTimeout(2000)
+
+
+expect(page.locator('#login-button')).toBeVisible()
+
+    })
+
+
+    test('Invalid login',async({page})=>
+    {
+
+ await page.goto('https://www.saucedemo.com/')
+
+    await page.getByPlaceholder('Username').fill('locked_out_user')
+    await page.waitForTimeout(2000)
+
+    await page.locator('#password').fill('secret_sauce')
+    await page.waitForTimeout(2000)
+
+        await page.locator('#login-button').click()
+    await page.waitForTimeout(2000)
+
+    expect(page.getByText('Sorry, this user has been locked out.',{exact:false})).toBeVisible()
+
+    await page.getByRole('button',{name:'Dismiss error'}).click()
+        await page.waitForTimeout(2000)
+
+
+    })
+
