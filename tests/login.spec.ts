@@ -1,7 +1,24 @@
-import { test,expect } from "@playwright/test";
+import { test,expect,Page } from "@playwright/test";
 
 
-test.only('login and logout of the application',async({page})=> {
+async function login(page:Page,userName:string,password:string){
+
+   await page.goto('https://www.saucedemo.com/')
+
+    await page.getByPlaceholder('Username').fill(userName)
+    await page.waitForTimeout(2000)
+
+    await page.locator('#password').fill(password)
+    await page.waitForTimeout(2000)
+
+    await page.locator('#login-button').click()
+    await page.waitForTimeout(2000)
+
+
+}
+
+
+test('login and logout of the application',async({page})=> {
 
     
     //launch application
@@ -55,11 +72,19 @@ expect(page.locator('#login-button')).toBeVisible()
 
     })
 
-    test('Sample test for git', async({page})=>
+    test.only('count of products', async({page})=>
 
         {
 
-            
+            await login(page,"standard_user","secret_sauce")
+
+  
+
+    const productCount= await page.locator('.inventory_item_name ').count()
+
+    expect(productCount).toBe(6)
+
+
 
         }
     )
