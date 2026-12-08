@@ -36,9 +36,6 @@ test('login and logout of the application', async ({ page }) => {
 
     await page.locator('#react-burger-menu-btn').click()
     await page.getByText('Logout').click()
-    await page.waitForTimeout(2000)
-
-
     expect(page.locator('#login-button')).toBeVisible()
 
 })
@@ -51,8 +48,6 @@ test('Invalid login', async ({ page }) => {
     expect(page.getByText('Sorry, this user has been locked out.', { exact: false })).toBeVisible()
 
     await page.getByRole('button', { name: 'Dismiss error' }).click()
-    await page.waitForTimeout(2000)
-
 
 })
 
@@ -68,7 +63,6 @@ test.only('add product to the cart', async ({ page }) => {
 
     let productName: string = "Sauce Labs Fleece Jacket";
     await login(page, "standard_user", "secret_sauce")
-    //const products=await page.locator('.inventory_item_name ').allTextContents()
     const products = await page.locator('.inventory_item_description a div').allTextContents()
     console.log(products)
     const productsNumber = products.length;
@@ -76,15 +70,14 @@ test.only('add product to the cart', async ({ page }) => {
         if (products[i] === productName) {
             console.log("Name of the product is " + products[i])
             await page.locator('.inventory_item_description button').nth(i).click()
-            await page.waitForTimeout(3000)
             break;
         }
     }
     await page.locator('.shopping_cart_link').click()
-    await page.waitForTimeout(3000)
+   //await page.waitForTimeout(3000)
     const cartProduct = await page.locator('[data-test="inventory-item-name"]').textContent();//this step is failing if no wait in the previous step
     console.log("Product in the cart is " + cartProduct)
-    expect(cartProduct).toContain(productName)
+    await expect(cartProduct).toContain(productName)
     await page.locator('#checkout').click()
 
     //Adding details after checkout
