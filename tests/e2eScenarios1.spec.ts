@@ -41,7 +41,7 @@ test('E2E Scenario',async({page})=>{
 
 })
 
-test.only('Sort product',async({page})=>{
+test('Sort product',async({page})=>{
   await page.locator('.product_sort_container').selectOption('Name (Z to A)')
   await page.waitForTimeout(2000);
  
@@ -67,3 +67,17 @@ test.afterEach(async({page})=>
 
 }
 )
+
+test.only('Dynamic Slider',async({page})=>{
+
+await page.locator('#react-burger-menu-btn').click()
+await page.locator('#dynamic_catalog_sidebar_link').click()
+await page.locator('#dynamic_catalog_slider_link').click()
+await page.getByText('Dynamic Catalog - Slider').isVisible()
+
+//await page.getByText('Sauce Labs Bike Light').visible().click()
+const price=await page.locator("//div[@class='dynamic_catalog_card_name']/following-sibling::div[@class='dynamic_catalog_card_price']").innerText()
+
+console.log("price is " +price)
+
+})
