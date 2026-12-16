@@ -2,9 +2,7 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach('webpageLaunch', async ({ page }) => {
-
     await page.goto('https://demowebshop.tricentis.com/')
-
 
 })
 
@@ -30,8 +28,4 @@ test('practice', async ({ page }) => {
 
         }
     }
-
-
-
-
 })

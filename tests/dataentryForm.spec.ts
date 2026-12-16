@@ -167,7 +167,7 @@ test('Confirmation Alert', async ({ page }) => {
 
 })
 
-test.only('Prac Single file upload', async ({ page }) => {
+test('Prac Single file upload', async ({ page }) => {
 
     const file = path.resolve('Files/test.pdf')
     await page.locator('#singleFileInput').setInputFiles(file)
@@ -180,3 +180,69 @@ test.only('Prac Single file upload', async ({ page }) => {
 
 })
 
+test('New Tab', async ({ page }) => {
+
+    const newTabPromise = page.waitForEvent('popup')
+
+
+    await page.getByText('New Tab').click()
+
+    const newTab = await newTabPromise
+    await page.waitForLoadState()
+    console.log(await page.title())
+    await expect(newTab).toHaveURL('https://www.pavantestingtools.com/')
+    await newTab.close()
+    await page.bringToFront()
+})
+
+test('Pop up Window', async ({ page }) => {
+    const newTabPromise = page.waitForEvent('popup')
+
+
+    await page.locator('#PopUp').click()
+
+    const newTab = await newTabPromise
+    await page.waitForLoadState()
+    console.log(await page.title())
+    await expect(newTab).toHaveURL('https://www.selenium.dev/')
+    await newTab.close()
+    await page.bringToFront()
+
+
+})
+
+test('Mouse Hover actions',async({page})=>{
+
+const hover=await page.getByText('Point Me')
+
+const mobiles= await page.locator('.dropdown-content',{hasText:'Mobiles'})
+const laptop= await page.locator('.dropdown-content',{hasText:'Laptops'})
+
+await expect(mobiles).toBeHidden()
+await expect(laptop).toBeHidden()
+
+hover.hover()
+await page.waitForTimeout(2000)
+await expect(mobiles).toBeVisible()
+await expect(laptop).toBeVisible()
+
+})
+
+test.only('double click and Drag-drop',async({page})=>{
+
+    await page.getByText('Copy Text').dblclick()
+        await page.waitForTimeout(3000)
+    await expect(page.locator('#field2')).toHaveValue('Hello World!')
+
+
+    const source = page.locator('#draggable')
+    const target=page.locator('#droppable')
+
+
+    await source.dragTo(target)
+
+    await expect(target).toHaveText('Dropped!')
+    await page.waitForTimeout(3000)
+
+
+})
