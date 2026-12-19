@@ -3,8 +3,7 @@ import path from 'path';
 
 test.beforeEach(async ({ page }) => {
 
-    page.goto('https://testautomationpractice.blogspot.com/')
-
+    await page.goto('https://testautomationpractice.blogspot.com/', { waitUntil: 'domcontentloaded' })
 
 })
 
@@ -211,32 +210,32 @@ test('Pop up Window', async ({ page }) => {
 
 })
 
-test('Mouse Hover actions',async({page})=>{
+test('Mouse Hover actions', async ({ page }) => {
 
-const hover=await page.getByText('Point Me')
+    const hover = await page.getByText('Point Me')
 
-const mobiles= await page.locator('.dropdown-content',{hasText:'Mobiles'})
-const laptop= await page.locator('.dropdown-content',{hasText:'Laptops'})
+    const mobiles = await page.locator('.dropdown-content', { hasText: 'Mobiles' })
+    const laptop = await page.locator('.dropdown-content', { hasText: 'Laptops' })
 
-await expect(mobiles).toBeHidden()
-await expect(laptop).toBeHidden()
+    await expect(mobiles).toBeHidden()
+    await expect(laptop).toBeHidden()
 
-hover.hover()
-await page.waitForTimeout(2000)
-await expect(mobiles).toBeVisible()
-await expect(laptop).toBeVisible()
+    hover.hover()
+    await page.waitForTimeout(2000)
+    await expect(mobiles).toBeVisible()
+    await expect(laptop).toBeVisible()
 
 })
 
-test.only('double click and Drag-drop',async({page})=>{
+test('double click and Drag-drop', async ({ page }) => {
 
     await page.getByText('Copy Text').dblclick()
-        await page.waitForTimeout(3000)
+    await page.waitForTimeout(3000)
     await expect(page.locator('#field2')).toHaveValue('Hello World!')
 
 
     const source = page.locator('#draggable')
-    const target=page.locator('#droppable')
+    const target = page.locator('#droppable')
 
 
     await source.dragTo(target)
@@ -244,5 +243,144 @@ test.only('double click and Drag-drop',async({page})=>{
     await expect(target).toHaveText('Dropped!')
     await page.waitForTimeout(3000)
 
+
+})
+
+
+test('Labels and Links', async ({ page }) => {
+
+    const links = ['apple', 'lenovo', 'Dell']
+    const labels = ['Samsung', 'Real Me', 'Moto']
+
+    for (const labelNames of labels) {
+
+        await page.getByText(labelNames).scrollIntoViewIfNeeded()
+        await expect(page.getByText(labelNames)).toBeVisible()
+
+    }
+
+    for (const linkNames of links) {
+
+        await expect(page.getByRole('link', { name: linkNames })).toBeVisible()
+
+    }
+    await page.locator("//a[@id='apple']").click()
+    const title = await page.title()
+    expect(title).toContain('Apple')
+    await page.goBack()
+    expect(await page.title()).toBe('Automation Testing Practice')
+
+})
+
+test('Dynamic Values', async ({ page }) => {
+
+    const dynamicValues = page.locator('.display-values strong')
+    const cpuLoad = await dynamicValues.nth(0).textContent()
+    const memorySize = await dynamicValues.nth(1).textContent()
+
+    console.log("CPU load value is " + cpuLoad)
+    console.log("Memory Size is " + memorySize)
+
+})
+//static web tables and Links - assigment -- page.goback, goforward
+
+test('Data Validation in a Table', async ({ page }) => {
+
+
+    const book = "Master In Java"
+    const bookName = page.locator('table[name="BookTable"] tr').filter({ hasText: book })
+    const price = await bookName.locator('td').nth(3).innerText()
+    // console.log('price of the book is ',price)
+    expect(price).toEqual("2000")
+
+    console.log(book, 'price is ', price)
+
+
+})
+
+test('download text', async ({ page }) => {
+
+    await page.getByText('Download Files').scrollIntoViewIfNeeded()
+    await page.getByText('Download Files').click()
+    await page.locator('#inputText').fill('New File')
+    await page.waitForTimeout(2000)
+    await page.locator('#generateTxt').click()
+    await page.locator('#txtDownloadLink').waitFor({ state: 'visible' })
+
+    const downloadPromise = page.waitForEvent('download')
+    await page.locator('#txtDownloadLink').click()
+    const download = await downloadPromise
+    await download.saveAs(path.resolve('Downloads', download.suggestedFilename()))
+    expect(download.suggestedFilename()).toContain('info.txt')
+
+})
+
+//do for pdf file as well
+
+
+test('Pagination', async ({ page }) => {
+
+    const pageCount = await page.locator('#pagination li a').count()
+
+    const product = page.getByText('Soundbar')
+
+    for (let i = 0; i < pageCount; i++) {
+
+        if (await product.count() <= 0) {
+
+            await page.locator('#pagination li a').nth(i).click()
+            await page.waitForTimeout(3000)
+        }
+
+    }
+
+
+
+    await expect(product).toBeVisible()
+
+
+
+})
+
+test.only('Pagination 2', async ({ page }) => {
+
+    const table = page.locator('#productTable')
+    const pageCount = await page.locator('#pagination li a').count()
+    const product = 'E-Reader'
+    let productFound = false
+
+    for (let i = 0; i < pageCount; i++) {
+        const row = page.locator('#productTable tr').filter({ hasText: product })
+
+
+        if (await row.count() > 0) {
+
+            const checkbox = row.locator('input[type="checkbox"]')
+
+            await checkbox.check()
+            await expect(checkbox).toBeChecked();
+             productFound = true
+            break;
+
+        }
+        if (i < pageCount - 1)
+
+            await page.locator('#pagination li a').nth(i + 1).click()
+    }
+    expect(productFound).toBeTruthy()
+
+
+})
+
+test('school', async ({ page }) => {
+
+
+    await page.goto('https://northbourn-p.schools.nsw.gov.au/')
+    await page.waitForTimeout(3000)
+
+    await page.getByTitle('Enrol now').click()
+    await page.waitForTimeout(3000)
+    await page.getByTitle('Enrol online').click()
+    await page.waitForTimeout(3000)
 
 })
